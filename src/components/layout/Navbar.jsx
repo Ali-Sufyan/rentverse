@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FiMenu, FiX } from 'react-icons/fi';
+
+function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [walletAddress, setWalletAddress] = useState('');
+
+  const navigation = [
+    { name: 'Home', href: '/' },
+    { name: 'Properties', href: '/properties' },
+    { name: 'About', href: '/about' },
+    { name: 'FAQ', href: '/faq' },
+    { name: 'Blog', href: '/blog' },
+  ];
+
+ const connectWallet = async () => {
+  if (!walletAddress) {
+    try {
+      const accounts = await window.ethereum.request({
+        method: 'eth_requestAccounts',
+      });
+
+      setWalletAddress(accounts[0]);
+    } catch (error) {
+      console.error(error);
+    }
+  } else {
+    // Disconnect UI
+    setWalletAddress('');
+  }
+};
+
+  return (
+    <nav className="bg-white shadow-sm">
+      <div className="container">
+        <div className="flex justify-between h-16">
+          <div className="flex">
+            <Link to="/" className="flex items-center">
+              <svg width="30" height="35" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="15" cy="20" r="10" stroke="#0682ff"/>
+                  <circle cx="15" cy="20" r="6" stroke="#0682ff" strokeWidth="3"/>
+              </svg>  
+              <span className="text-2xl font-bold text-primary-600 mt-1.5">RentVerse</span>
+            </Link>
+          </div>
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex md:items-center md:space-x-8">
+            {navigation.map((item) => (
+              <Link
+                key={item.name}
+                to={item.href}
+                className="text-secondary-600 hover:text-primary-600 px-3 py-2 text-sm font-medium"
+              >
+                {item.name}
+              </Link>
+            ))}
+            {walletAddress ? (
+  <div className="flex items-center gap-2">
+
+    <button
+      className="btn !bg-red-600"
+      onClick={() => setWalletAddress('')}
+    >
+      Disconnect
+      <span className="text-sm font-medium ml-2">
+      {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
+    </span> 
+    </button>
+    
+  </div>
+) : (
+  <button
+    className="btn"
+    onClick={connectWallet}
+  >
+    Connect
+  </button>
+)}
+          </div>
+
+          {/* Mobile menu button */}
+          <div className="flex items-center md:hidden">
+            <button
+              type="button"
+              className="text-secondary-600 hover:text-primary-600"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? <FiX size={24} /> : <FiMenu size={24} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Navigation */}
+        {isOpen && (
+          <div className="md:hidden">
+            <div className="pt-2 pb-3 space-y-1">
+              {navigation.map((item) => (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className="block px-3 py-2 text-base font-medium text-secondary-600 hover:text-primary-600 hover:bg-primary-50"
+                  onClick={() => setIsOpen(false)}
+                >
+                  {item.name}
+                </Link>
+              ))}
+         
+         {walletAddress ? (
+  <div className="px-3 py-2">
+
+
+    <button
+      className="w-full px-3 py-2 text-base font-medium text-white bg-red-600 rounded-lg"
+      onClick={() => {
+        setWalletAddress('');
+        setIsOpen(false);
+      }}
+    >
+      Disconnect {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
+    </button>
+  </div>
+) : (
+  <button
+    className="block w-full px-3 py-2 text-base font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg"
+    onClick={async () => {
+      await connectWallet();
+      setIsOpen(false);
+    }}
+  >
+    Connect
+  </button>
+)}
+            </div>
+          </div>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+export default Navbar;
